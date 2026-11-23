@@ -7,7 +7,6 @@ provider "aws" {
 
   endpoints {
     s3       = var.endpoint
-    dynamodb = var.endpoint
     ec2      = var.endpoint
     sts      = var.endpoint
     iam      = var.endpoint

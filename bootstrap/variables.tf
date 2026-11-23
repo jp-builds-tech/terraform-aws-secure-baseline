@@ -15,9 +15,3 @@ variable "state_bucket_name" {
   type        = string
   default     = "tf-state-lab"
 }
-
-variable "lock_table_name" {
-  description = "Name of the DynamoDB lock table."
-  type        = string
-  default     = "tf-locks"
-}
