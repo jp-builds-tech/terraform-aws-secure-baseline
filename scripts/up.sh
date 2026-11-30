@@ -18,4 +18,7 @@ terraform -chdir="$ROOT/bootstrap" apply -auto-approve
 terraform -chdir="$ROOT/network" init -input=false -reconfigure -backend-config=backend.hcl
 terraform -chdir="$ROOT/network" apply -auto-approve
 
+terraform -chdir="$ROOT/iam" init -input=false -reconfigure -backend-config=backend.hcl
+terraform -chdir="$ROOT/iam" apply -auto-approve
+
 echo "In a new terminal, run: source $ROOT/scripts/env.sh"
