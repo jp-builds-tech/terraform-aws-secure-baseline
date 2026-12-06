@@ -1,11 +1,11 @@
 output "bucket_name" {
   description = "Name of the app data bucket."
-  value       = aws_s3_bucket.app_data.bucket
+  value       = module.app_data.bucket_name
 }
 
 output "bucket_arn" {
   description = "ARN of the app data bucket."
-  value       = aws_s3_bucket.app_data.arn
+  value       = module.app_data.bucket_arn
 }
 
 output "role_arn" {

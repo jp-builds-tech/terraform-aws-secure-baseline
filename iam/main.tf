@@ -1,33 +1,9 @@
 # --- Bucket the app reads from ---
-resource "aws_s3_bucket" "app_data" {
-  bucket        = var.app_bucket_name
+module "app_data" {
+  source = "../modules/secure-bucket"
+
+  bucket_name   = var.app_bucket_name
   force_destroy = true # lab only
-}
-
-resource "aws_s3_bucket_versioning" "app_data" {
-  bucket = aws_s3_bucket.app_data.id
-
-  versioning_configuration {
-    status = "Enabled"
-  }
-}
-
-resource "aws_s3_bucket_server_side_encryption_configuration" "app_data" {
-  bucket = aws_s3_bucket.app_data.id
-
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
-
-resource "aws_s3_bucket_public_access_block" "app_data" {
-  bucket                  = aws_s3_bucket.app_data.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
 }
 
 # --- Trust policy: who can assume the role ---
@@ -54,14 +30,14 @@ data "aws_iam_policy_document" "app_reader" {
     sid       = "ListTheBucket"
     effect    = "Allow"
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.app_data.arn]
+    resources = [module.app_data.bucket_arn]
   }
 
   statement {
     sid       = "ReadObjects"
     effect    = "Allow"
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.app_data.arn}/*"]
+    resources = ["${module.app_data.bucket_arn}/*"]
   }
 }
 

@@ -6,9 +6,9 @@ provider "aws" {
   s3_use_path_style           = true
 
   endpoints {
-    s3       = var.endpoint
-    ec2      = var.endpoint
-    sts      = var.endpoint
-    iam      = var.endpoint
+    s3  = var.endpoint
+    ec2 = var.endpoint
+    sts = var.endpoint
+    iam = var.endpoint
   }
 }

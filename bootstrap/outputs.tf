@@ -1,4 +1,4 @@
 output "state_bucket" {
-  description = "Name of the state bucket."
-  value       = aws_s3_bucket.state.id
+  # description line stays as it is
+  value = module.state.bucket_name
 }
