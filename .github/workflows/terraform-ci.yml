@@ -1,0 +1,68 @@
+name: terraform-ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+
+  validate:
+    needs: fmt
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [bootstrap, network, iam]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=${{ matrix.dir }} init -backend=false -input=false
+      - run: terraform -chdir=${{ matrix.dir }} validate
+
+  plan:
+    needs: validate
+    runs-on: ubuntu-latest
+    services:
+      moto:
+        image: motoserver/moto:latest
+        ports:
+          - 5000:5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Wait for Moto
+        run: |
+          for _ in $(seq 1 30); do
+            curl -s -o /dev/null http://localhost:5000/moto-api/ && break
+            sleep 1
+          done
+
+      - name: Bootstrap state bucket
+        run: |
+          terraform -chdir=bootstrap init -input=false
+          terraform -chdir=bootstrap apply -auto-approve -input=false
+
+      - name: Plan network
+        run: |
+          terraform -chdir=network init -input=false -reconfigure -backend-config=backend.hcl
+          terraform -chdir=network plan -input=false
+
+      - name: Plan iam
+        run: |
+          terraform -chdir=iam init -input=false -reconfigure -backend-config=backend.hcl
+          terraform -chdir=iam plan -input=false
